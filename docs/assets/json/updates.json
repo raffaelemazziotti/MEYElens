@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-11-17",
+    "title": "New tutorial: optokinetic nystagmus",
+    "summary": "Evoke optokinetic nystagmus with a full-screen drifting grating in PsychoPy and measure slow-phase velocity, beats, and left/right asymmetry with MEYELens.",
+    "tag": "Tutorials",
+    "url": "tutorial-detail.html?id=optokinetic-nystagmus",
+    "button": "Open",
+    "image": "assets/media/okn.png",
+    "imageAlt": "Optokinetic nystagmus recorded with MEYELens during a drifting grating"
+  },
+  {
     "date": "2026-09-29",
     "title": "MEYELens at Maker Faire Rome 2026",
     "summary": "MEYELens will be at Maker Faire Rome 2026, 23–25 October, with live demos of the open-source platform.",

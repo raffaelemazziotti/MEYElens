@@ -822,5 +822,154 @@
       "source": "python_file"
     }
   ]
+},
+  {
+  "id": "optokinetic-nystagmus",
+  "title": "Optokinetic nystagmus",
+  "tag": "Experiment",
+  "level": "Advanced",
+  "summary": "Evoke optokinetic nystagmus with a full-screen drifting grating in PsychoPy, record MEYELens features, and measure slow-phase velocity, beats, and left/right asymmetry.",
+  "description": "This tutorial shows how to evoke optokinetic nystagmus (OKN) with a full-field drifting sine grating, record synchronized MEYELens pupil features in a background thread while the stimulus is redrawn at every screen refresh, and analyze the nystagmus: slow-phase velocity, beat rate, direction, asymmetry, and after-nystagmus in the dark.",
+  "image": "assets/media/okn.png",
+  "imageAlt": "MEYELens optokinetic nystagmus tutorial",
+  "python_file": "assets/python/example_okn.py",
+  "button": "Open tutorial",
+
+  "sections": [
+    {
+      "kind": "text",
+      "title": "Goal",
+      "body": "Record optokinetic nystagmus, the reflex eye movement evoked by a large moving pattern. The eyes slowly follow the grating (slow phase) and quickly jump back in the opposite direction (fast phase). The script measures how fast the slow phase is for each grating speed and direction, and whether the response is symmetric."
+    },
+    {
+      "kind": "list",
+      "title": "Requirements",
+      "items": [
+        "MEYELens installed in a dedicated Python environment",
+        "[PsychoPy](https://psychopy.org/download.html) installed and working",
+        "Eye-facing camera connected to the computer",
+        "A visible and well-focused eye image",
+        "A selected region of interest around the eye",
+        "A MEYELens model configured and working in preview mode",
+        "A large screen, viewed from a short distance, in a dim room",
+        "Stable head position during the recording"
+      ]
+    },
+    {
+      "kind": "text",
+      "title": "What this script does",
+      "body": "The script creates a `Meye` object, opens the camera, selects the eye ROI, and runs the interactive preview. It then opens a full-screen PsychoPy window and records a dark baseline, followed by blocks of a drifting sine grating at different speeds and directions, each followed by a dark period. After the recording, it analyzes the horizontal pupil trace, prints a summary table, saves it as CSV, and plots the results."
+    },
+    {
+      "kind": "list",
+      "title": "Stimulus",
+      "items": [
+        "Full-screen sine grating with vertical bars, moving horizontally",
+        "`SF_CPD`: spatial frequency in cycles per degree (default 0.15)",
+        "`BLOCKS`: list of (speed in deg/s, direction) pairs, default 10, 20, and 40 deg/s to the right and to the left",
+        "`STIM_SEC`: duration of each grating block",
+        "`DARK_SEC`: dark period after each block, used to measure after-nystagmus (OKAN) and to rest",
+        "`BASELINE_SEC`: initial dark period, used to check for spontaneous nystagmus",
+        "No fixation point is shown, because fixating a point suppresses OKN"
+      ]
+    },
+    {
+      "kind": "list",
+      "title": "Screen setup",
+      "items": [
+        "`SCREEN_WIDTH_CM`: visible width of the display",
+        "`VIEW_DISTANCE_CM`: distance from the eye to the screen",
+        "`SCREEN_INDEX`: which monitor opens the stimulus window",
+        "These values convert degrees of visual angle into pixels, so grating speed and spatial frequency are correct only if they match your setup"
+      ]
+    },
+    {
+      "kind": "list",
+      "title": "Trigger structure",
+      "items": [
+        "`trg1`: block onset pulse, set to 1 on the first frame of each grating",
+        "`trg2`: block number, 0 during the initial baseline",
+        "`trg3`: grating velocity in deg/s, positive = rightward, 0 when no grating is shown",
+        "`trg4`: phase: 0 = baseline, 1 = grating, 2 = dark period after a grating"
+      ]
+    },
+    {
+      "kind": "text",
+      "title": "Smooth stimulus while recording",
+      "body": "Camera acquisition and MEYELens inference take about 30 ms per frame. If they ran in the drawing loop, the grating would be redrawn only about 30 times per second, at irregular intervals, and its motion would look jerky, which weakens the OKN response. The script therefore runs `MeyeRecorder` in a background thread at the camera rate, while the main thread redraws the grating at every screen refresh. Each saved frame is labelled with what was on screen when it was acquired."
+    },
+    {
+      "kind": "text",
+      "title": "Analysis pipeline",
+      "body": "After recording, the script loads the file with `MeyeReader`, removes repeated camera frames, interpolates short blinks, smooths the horizontal pupil position with a 3-sample median filter, and computes the velocity. In each segment, fast phases are found as samples far from the slow-phase velocity. The slow-phase velocity (SPV) is the median slope of the position over each slow phase, and beats are fast phases moving opposite to the slow phase."
+    },
+    {
+      "kind": "list",
+      "title": "Output",
+      "items": [
+        "Recording file in the standard MEYELens data folder, with pupil and eye features and the trigger columns",
+        "`*_okn_summary.csv`: one row per segment with grating velocity, slow-phase velocity, beats, and beat rate",
+        "`*_okn.png`: the figure shown at the end",
+        "Printed summary: slow-phase direction relative to the grating, mean SPV per speed, and left/right asymmetry"
+      ]
+    },
+    {
+      "kind": "list",
+      "title": "Plots",
+      "items": [
+        "Horizontal pupil position, with grating blocks shaded and fast phases marked",
+        "Horizontal pupil velocity",
+        "Slow-phase velocity as a function of grating velocity, for grating blocks and dark periods"
+      ]
+    },
+    {
+      "kind": "image",
+      "title": "Example result",
+      "src": "assets/media/okn_data.png",
+      "alt": "Example optokinetic nystagmus recording",
+      "caption": "OKN in a healthy subject: the slow phase follows the grating in every block, and the slow-phase velocity increases with grating speed."
+    },
+    {
+      "kind": "tip",
+      "title": "Stare, do not track",
+      "body": "Ask the participant to look at the centre of the screen and not to follow single stripes. Passive staring gives the reflex OKN, while actively tracking a stripe produces a different, voluntary response."
+    },
+    {
+      "kind": "tip",
+      "title": "Field size",
+      "body": "OKN is strongest when the moving pattern fills most of the visual field. Use a large screen, sit close, and dim the room. The script prints the horizontal size of the stimulus field in degrees."
+    },
+    {
+      "kind": "tip",
+      "title": "Camera orientation",
+      "body": "The camera image can be mirrored relative to the screen. The analysis checks that the slow phase has the same relation to the grating direction in every block and reports whether the camera x axis is mirrored."
+    },
+    {
+      "kind": "warning",
+      "title": "Units",
+      "body": "Slow-phase velocity is measured in camera pixels per second. To express it in degrees per second, and to compute OKN gain (eye velocity divided by grating velocity), add a calibration with targets at known angles."
+    },
+    {
+      "kind": "warning",
+      "title": "Camera frame rate",
+      "body": "At about 30 frames per second, slow phases are measured reliably, but fast phases last only a few samples. Avoid grating speeds above 40 deg/s, where beats become too frequent to resolve."
+    },
+    {
+      "kind": "warning",
+      "title": "Not a clinical test",
+      "body": "This tutorial is for research and teaching. It is not a validated diagnostic procedure for nystagmus or vestibular disorders."
+    },
+    {
+      "kind": "warning",
+      "title": "Safe shutdown",
+      "body": "The script uses a `try/finally` block to stop the background recorder and close the PsychoPy window even if the experiment is interrupted with ESC. Keep this structure when adapting the script."
+    },
+    {
+      "kind": "code",
+      "title": "Optokinetic nystagmus script",
+      "source": "python_file"
+    }
+  ]
 }
+
 ]
